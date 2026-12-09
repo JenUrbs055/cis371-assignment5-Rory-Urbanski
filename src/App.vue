@@ -65,16 +65,69 @@
         </template>
       </li>
     </ul>
-    <input type="text" placeholder="Beverage Name" />
-    <button>🍺 Make Beverage</button>
+    <div class="auth-row">
+      <template v-if="beverageStore.currentUser == null">
+        <button @click="withGoogle()">Sign in with Google</button>
+      </template>
+      <template v-if="beverageStore.currentUser != null">
+        <span style="margin-right: 8px;"> Signed in as {{beverageStore.currentUser.displayName}}</span>
+        <button @click="resetUI()">Sign Out</button>
+      </template>
+    </div>
+    <input type="text" placeholder="Beverage Name" v-model="beverageStore.currentName" />
+    <button id="bevButton" disabled @click="beverageStore.makeBeverage(
+      beverageStore.currentName, 
+      beverageStore.currentTemp,
+      beverageStore.currentBase, 
+      beverageStore.currentCreamer,
+      beverageStore.currentSyrup
+      )">🍺 Make Beverage</button>
+    <p id="missin">Please sign in to save your beverage</p>
   </div>
-  <div id="beverage-container" style="margin-top: 20px"></div>
+  <div id="beverage-container" style="margin-top: 20px">
+    <span id="errors"></span>
+    <ul>
+      <li>
+        <template v-for="recipe in beverageStore.beverages" :key="recipe.id">
+          <label>
+            <input type="radio" name="custom" :id="recipe.id" :value="recipe" @change="beverageStore.showBeverage(recipe)"/>
+            {{ recipe.name }}
+          </label>
+        </template>
+      </li>
+    </ul>
+  </div>
 </template>
 
 <script setup lang="ts">
 import Beverage from "./components/Beverage.vue";
 import { useBeverageStore } from "./stores/beverageStore";
+import {getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+const auth = getAuth();
+const provider = new GoogleAuthProvider();
 const beverageStore = useBeverageStore();
+beverageStore.init();
+
+
+function withGoogle() {
+  signInWithPopup(auth, provider).then((result) => {
+    beverageStore.setUser(result.user); 
+  }).catch((err:any) => {
+    console.error("Problem with login process", err);
+  })
+  const btn = document.getElementById('bevButton') as HTMLButtonElement;
+  btn.disabled = false;
+  const clue = document.getElementById('missin') as HTMLBodyElement;
+  clue.hidden = true;
+}
+
+function resetUI(){
+  beverageStore.setUser(null);
+  const btn = document.getElementById('bevButton') as HTMLButtonElement;
+  btn.disabled = true;
+  const clue = document.getElementById('missin') as HTMLBodyElement;
+  clue.hidden = false;
+}
 </script>
 
 <style lang="scss">
