@@ -78,9 +78,9 @@
     <button id="bevButton" disabled @click="beverageStore.makeBeverage(
       beverageStore.currentName, 
       beverageStore.currentTemp,
-      beverageStore.currentBase, 
-      beverageStore.currentCreamer,
-      beverageStore.currentSyrup
+      beverageStore.currentBase!, 
+      beverageStore.currentCreamer!,
+      beverageStore.currentSyrup!
       )">🍺 Make Beverage</button>
     <p id="missin">Please sign in to save your beverage</p>
   </div>
