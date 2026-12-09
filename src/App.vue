@@ -114,6 +114,7 @@ function withGoogle() {
     beverageStore.setUser(result.user); 
   }).catch((err:any) => {
     console.error("Problem with login process", err);
+    return;
   })
   const btn = document.getElementById('bevButton') as HTMLButtonElement;
   btn.disabled = false;
